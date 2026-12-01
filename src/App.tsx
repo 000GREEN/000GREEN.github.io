@@ -34,15 +34,15 @@ import {
 } from './components/MotionPrimitives';
 
 export default function App() {
-  // Dual-Theme Light / Dark mode ("Blanco / Oscuro")
+  // Dual-Theme Oscuro / Blanco (defaults to dark mode on entry)
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
-      const saved = localStorage.getItem('000green-theme');
-      if (saved === 'dark' || saved === 'light') return saved;
+      const saved = localStorage.getItem('000green-theme-v2');
+      if (saved === 'light' || saved === 'dark') return saved;
     } catch {
       // Ignore storage access errors
     }
-    return 'light';
+    return 'dark';
   });
 
   useEffect(() => {
@@ -52,8 +52,12 @@ export default function App() {
     } else {
       root.classList.remove('dark');
     }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'dark' ? '#070C09' : '#E6FAEC');
+    }
     try {
-      localStorage.setItem('000green-theme', theme);
+      localStorage.setItem('000green-theme-v2', theme);
     } catch {
       // Ignore storage write errors
     }

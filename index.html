@@ -1,10 +1,16 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#E6FAEC" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#070C09" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#070C09" />
+    <script>
+      try {
+        if (localStorage.getItem('000green-theme-v2') === 'light') {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {}
+    </script>
     <title>000GREEN — Portafolio de Diseño y Desarrollo Web</title>
     <link rel="icon" type="image/jpeg" href="./assets/aistudio/862063659_1697145255304697_6128105736949461467_n_f3ff5d9d.jpg" />
     <meta name="description" content="Portafolio digital de 000GREEN en Asunción, Paraguay. Creación de sitios web rápidos, tiendas online conectadas a Instagram y correo, y experiencias interactivas a medida." />
