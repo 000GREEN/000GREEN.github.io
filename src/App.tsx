@@ -625,7 +625,7 @@ export default function App() {
                       triggerLogoReaction();
                       setProjectFilter(tab.id);
                     }}
-                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all duration-200 ease-out hover:scale-[1.03] active:scale-95 whitespace-nowrap shrink-0 cursor-pointer ${
                       projectFilter === tab.id
                         ? 'bg-[#16A34A] dark:bg-[#4ADE80] text-white dark:text-[#071A0E]'
                         : 'text-[#14532D] dark:text-[#9FC3AA] hover:text-[#0D3B1E] dark:hover:text-white'
@@ -643,7 +643,7 @@ export default function App() {
               const reversed = idx % 2 === 1;
               return (
                 <Reveal key={project.id} delayMs={idx * 60} reducedMotion={reducedMotion}>
-                  <article className="py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                  <article className="group/obra py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.01] motion-reduce:hover:scale-100">
                     {/* Interactive Preview Frame */}
                     <div
                       className={`lg:col-span-6 ${reversed ? 'lg:order-2' : 'lg:order-1'}`}
@@ -655,7 +655,7 @@ export default function App() {
                           setModalViewport('desktop');
                           setSelectedProjectModal(project);
                         }}
-                        className="w-full h-64 sm:h-72 rounded-2xl border border-[#22C55E]/40 dark:border-[#4ADE80]/20 overflow-hidden editorial-surface cursor-pointer group block transition-transform duration-200 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-[#16A34A]"
+                        className="w-full h-64 sm:h-72 rounded-2xl border border-[#22C55E]/40 dark:border-[#4ADE80]/20 overflow-hidden editorial-surface cursor-pointer group block transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:scale-[1.02] hover:border-[#16A34A]/70 dark:hover:border-[#4ADE80]/55 hover:shadow-[0_20px_48px_-16px_rgba(22,163,74,0.28)] dark:hover:shadow-[0_20px_48px_-16px_rgba(74,222,128,0.22)] active:scale-[0.985] motion-reduce:hover:scale-100 motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-[#16A34A]"
                       >
                         <ProjectArtwork project={project} />
                       </button>
@@ -676,7 +676,7 @@ export default function App() {
                         <span>{project.year}</span>
                       </div>
 
-                      <h3 className="font-display text-3xl sm:text-4xl font-semibold text-[#0D3B1E] dark:text-[#EDF7F0] leading-tight">
+                      <h3 className="font-display text-3xl sm:text-4xl font-semibold text-[#0D3B1E] dark:text-[#EDF7F0] leading-tight transition-colors duration-200 group-hover/obra:text-[#16A34A] dark:group-hover/obra:text-[#86EFAC]">
                         {project.title}
                       </h3>
 
@@ -696,10 +696,10 @@ export default function App() {
                             setModalViewport('desktop');
                             setSelectedProjectModal(project);
                           }}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#16A34A] dark:text-[#4ADE80] hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#16A34A] dark:text-[#4ADE80] hover:underline hover:scale-[1.04] active:scale-95 transition-all duration-200 cursor-pointer"
                         >
                           <span>Inspeccionar obra</span>
-                          <ArrowUpRight className="w-4 h-4" />
+                          <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/obra:translate-x-0.5 group-hover/obra:-translate-y-0.5" />
                         </button>
                       </div>
                     </div>

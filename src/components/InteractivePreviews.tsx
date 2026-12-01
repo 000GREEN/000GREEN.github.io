@@ -17,12 +17,12 @@ export function ProjectArtwork({ project, viewport = 'desktop' }: ProjectArtwork
     >
       <div
         aria-hidden="true"
-        className="absolute -right-10 -bottom-10 w-44 h-44 rounded-full pointer-events-none opacity-45 dark:opacity-20"
+        className="absolute -right-10 -bottom-10 w-44 h-44 rounded-full pointer-events-none opacity-45 dark:opacity-20 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-125 group-hover:opacity-65 dark:group-hover:opacity-35"
         style={{ backgroundColor: project.accentHex, filter: 'blur(42px)' }}
       />
 
       <div
-        className={`relative z-10 rounded-xl border border-[#4ADE80]/70 dark:border-[#2C4734] bg-[#F7FEF9] dark:bg-[#0A110C] shadow-lg transition-all duration-300 ${
+        className={`relative z-10 rounded-xl border border-[#4ADE80]/70 dark:border-[#2C4734] bg-[#F7FEF9] dark:bg-[#0A110C] shadow-lg transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.035] group-hover:-translate-y-0.5 group-hover:border-[#16A34A]/80 dark:group-hover:border-[#4ADE80]/60 motion-reduce:group-hover:scale-100 motion-reduce:group-hover:translate-y-0 ${
           isMobile ? 'w-[220px] p-3.5' : 'w-full max-w-[430px] p-4'
         }`}
       >

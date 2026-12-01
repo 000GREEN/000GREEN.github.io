@@ -267,10 +267,11 @@ html.dark .letter-hop {
 
 /* 3D Interactive Glass Prism */
 .cube-scene {
-  perspective: 820px;
+  perspective: 920px;
 }
 
-.cube-3d {
+.cube-3d,
+.cube-core-3d {
   transform-style: preserve-3d;
   will-change: transform;
 }

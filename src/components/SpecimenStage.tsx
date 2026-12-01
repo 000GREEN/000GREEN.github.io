@@ -20,40 +20,48 @@ export function SpecimenStage({
   const [cartPop, setCartPop] = useState(false);
 
   // Full 3D draggable cube physics state (runs RAF only while prisma tab & page are visible)
-  const [cubeRotation, setCubeRotation] = useState({ x: -20, y: 32 });
+  const [cubeRotation, setCubeRotation] = useState({ x: -22, y: 34 });
   const [isDraggingCube, setIsDraggingCube] = useState(false);
+  const [isHoveringCube, setIsHoveringCube] = useState(false);
   const cubeDragRef = useRef({
     dragging: false,
     hovering: false,
     lastX: 0,
     lastY: 0,
-    rotX: -20,
-    rotY: 32,
+    rotX: -22,
+    rotY: 34,
     velX: 0,
-    velY: 0.25,
+    velY: 0.34,
   });
 
   useEffect(() => {
     if (activeTab !== 'prisma') return;
 
     let rafId = 0;
+    let lastTime = performance.now();
     let isVisible = !document.hidden;
 
-    const tick = () => {
+    const tick = (now: number) => {
       if (!isVisible) return;
+      const dt = Math.min((now - lastTime) / 16.6667, 2.5);
+      lastTime = now;
+
       const state = cubeDragRef.current;
 
       if (!state.dragging) {
-        const hasMomentum = Math.abs(state.velX) > 0.01 || Math.abs(state.velY) > 0.01;
+        const hasMomentum = Math.abs(state.velX) > 0.012 || Math.abs(state.velY) > 0.012;
         if (!reducedMotion || hasMomentum) {
-          state.rotX += state.velX;
-          state.rotY += state.velY;
+          state.rotX += state.velX * dt;
+          state.rotY += state.velY * dt;
 
-          state.velX *= 0.94;
-          state.velY *= 0.94;
+          const damping = Math.pow(0.945, dt);
+          state.velX *= damping;
+          state.velY *= damping;
 
           if (!reducedMotion && !state.hovering) {
-            state.velY += (0.28 - state.velY) * 0.02;
+            state.velY += (0.34 - state.velY) * (1 - Math.pow(0.98, dt));
+            const targetTiltX = -22 + Math.sin(now * 0.0011) * 5.5;
+            state.rotX += (targetTiltX - state.rotX) * (1 - Math.pow(0.985, dt));
           }
 
           setCubeRotation({ x: state.rotX, y: state.rotY });
@@ -65,6 +73,7 @@ export function SpecimenStage({
     const onVisibility = () => {
       isVisible = !document.hidden;
       if (isVisible) {
+        lastTime = performance.now();
         cancelAnimationFrame(rafId);
         rafId = requestAnimationFrame(tick);
       } else {
@@ -124,16 +133,16 @@ export function SpecimenStage({
   };
 
   const impulseCubeSpin = () => {
-    cubeDragRef.current.velY += 5.5;
-    cubeDragRef.current.velX += (Math.random() - 0.5) * 3.5;
+    cubeDragRef.current.velY += 6.2;
+    cubeDragRef.current.velX += (Math.random() - 0.5) * 4.2;
   };
 
   const resetCubeAngle = () => {
-    cubeDragRef.current.rotX = -20;
-    cubeDragRef.current.rotY = 32;
+    cubeDragRef.current.rotX = -22;
+    cubeDragRef.current.rotY = 34;
     cubeDragRef.current.velX = 0;
-    cubeDragRef.current.velY = 0.25;
-    setCubeRotation({ x: -20, y: 32 });
+    cubeDragRef.current.velY = 0.34;
+    setCubeRotation({ x: -22, y: 34 });
   };
 
   const onMouseMove = (e: MouseEvent<HTMLDivElement>) => {
@@ -277,7 +286,7 @@ export function SpecimenStage({
 
             {/* Selected 3D Interactive Cube Element */}
             <div
-              className={`flex flex-col items-center justify-center py-4 touch-none select-none ${
+              className={`relative flex flex-col items-center justify-center py-5 touch-none select-none ${
                 isDraggingCube ? 'cursor-grabbing' : 'cursor-grab'
               }`}
               onPointerDown={handleCubePointerDown}
@@ -286,46 +295,187 @@ export function SpecimenStage({
               onPointerCancel={handleCubePointerUp}
               onPointerEnter={() => {
                 cubeDragRef.current.hovering = true;
+                setIsHoveringCube(true);
               }}
               onPointerLeave={() => {
                 cubeDragRef.current.hovering = false;
+                setIsHoveringCube(false);
               }}
               onDoubleClick={resetCubeAngle}
               role="application"
               aria-label="Cubo 3D interactivo: arrastra para rotar en cualquier eje"
             >
-              <div className="cube-scene w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center">
+              {/* Volumetric ambient emerald aura behind cube */}
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute w-40 h-40 rounded-full blur-2xl transition-all duration-300 ${
+                  isDraggingCube
+                    ? 'bg-[#22C55E]/35 dark:bg-[#4ADE80]/30 scale-110'
+                    : isHoveringCube
+                      ? 'bg-[#22C55E]/28 dark:bg-[#4ADE80]/22 scale-105'
+                      : 'bg-[#22C55E]/18 dark:bg-[#4ADE80]/14 scale-100'
+                }`}
+              />
+
+              <div className="cube-scene relative w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center">
+                {/* Tilted 3D orbital track */}
                 <div
-                  className="relative w-24 h-24 sm:w-26 sm:h-26 cube-3d"
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute w-40 h-40 sm:w-44 sm:h-44 rounded-full border border-dashed transition-colors duration-300 ${
+                    isDraggingCube || isHoveringCube
+                      ? 'border-[#16A34A]/55 dark:border-[#4ADE80]/55'
+                      : 'border-[#16A34A]/30 dark:border-[#4ADE80]/25'
+                  }`}
                   style={{
-                    transform: `rotateX(${cubeRotation.x}deg) rotateY(${cubeRotation.y}deg)`,
+                    transform: `rotateX(74deg) rotateZ(${cubeRotation.y * 0.35}deg)`,
+                  }}
+                />
+
+                {/* Smooth tactile scale spring */}
+                <div
+                  className="transition-transform duration-200 ease-out"
+                  style={{
+                    transform: isDraggingCube
+                      ? 'scale(1.06)'
+                      : isHoveringCube
+                        ? 'scale(1.03)'
+                        : 'scale(1)',
                   }}
                 >
-                  {[
-                    { transform: 'translateZ(50px)', label: '000' },
-                    { transform: 'rotateY(180deg) translateZ(50px)', label: 'WEB' },
-                    { transform: 'rotateY(90deg) translateZ(50px)', label: 'UI' },
-                    { transform: 'rotateY(-90deg) translateZ(50px)', label: 'UX' },
-                    { transform: 'rotateX(90deg) translateZ(50px)', label: '60FPS' },
-                    { transform: 'rotateX(-90deg) translateZ(50px)', label: '3D' },
-                  ].map((face) => (
-                    <div
-                      key={face.label}
-                      className="absolute inset-0 rounded-xl border border-[#16A34A] dark:border-[#4ADE80]/75 bg-gradient-to-br from-[#BBF7D0]/95 via-[#86EFAC]/85 to-[#4ADE80]/80 dark:from-[#163621]/90 dark:to-[#0C1F13]/90 flex items-center justify-center font-mono-num text-xs font-bold tracking-wider text-[#064E3B] dark:text-[#86EFAC] shadow-[inset_0_0_16px_rgba(22,163,74,0.2)]"
-                      style={{ transform: face.transform }}
-                    >
-                      {face.label}
-                    </div>
-                  ))}
-
-                  {/* Inner Core Cube for extra 3D depth */}
+                  {/* Outer Glass Cube: exact 124px = 62px half-extent for airtight zero-seam edges */}
                   <div
-                    aria-hidden="true"
-                    className="absolute inset-6 rounded-lg bg-[#16A34A]/45 dark:bg-[#4ADE80]/30 border border-[#16A34A]/70 dark:border-[#86EFAC]/50"
-                    style={{ transform: 'translateZ(0px)' }}
-                  />
+                    className="relative w-[124px] h-[124px] cube-3d"
+                    style={{
+                      transform: `rotateX(${cubeRotation.x}deg) rotateY(${cubeRotation.y}deg)`,
+                    }}
+                  >
+                    {[
+                      { transform: 'translateZ(62px)', label: '000', sub: 'GREEN', accent: 'dot' as const },
+                      { transform: 'rotateY(180deg) translateZ(62px)', label: 'WEB', sub: 'STUDIO', accent: 'browser' as const },
+                      { transform: 'rotateY(90deg) translateZ(62px)', label: 'UI', sub: 'DESIGN', accent: 'bars' as const },
+                      { transform: 'rotateY(-90deg) translateZ(62px)', label: 'UX', sub: 'FLOW', accent: 'nodes' as const },
+                      { transform: 'rotateX(90deg) translateZ(62px)', label: '60FPS', sub: 'NATIVO', accent: 'wave' as const },
+                      { transform: 'rotateX(-90deg) translateZ(62px)', label: '3D', sub: 'INTERACTIVO', accent: 'frame' as const },
+                    ].map((face) => (
+                      <div
+                        key={face.label}
+                        className="absolute inset-0 rounded-[18px] border border-[#16A34A]/85 dark:border-[#4ADE80]/75 bg-gradient-to-br from-[#BBF7D0]/65 via-[#86EFAC]/45 to-[#22C55E]/55 dark:from-[#184027]/68 dark:via-[#0D2818]/52 dark:to-[#07180E]/72 flex flex-col items-center justify-center gap-1 overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_0_24px_rgba(22,163,74,0.22)] dark:shadow-[inset_0_1px_0_rgba(134,239,172,0.32),inset_0_0_26px_rgba(74,222,128,0.22)]"
+                        style={{ transform: face.transform }}
+                      >
+                        {/* Micro coordinate grid inside glass face */}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 opacity-25 dark:opacity-20"
+                          style={{
+                            backgroundImage:
+                              'linear-gradient(to right, rgba(34,197,94,0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(34,197,94,0.45) 1px, transparent 1px)',
+                            backgroundSize: '18px 18px',
+                          }}
+                        />
+
+                        {/* Diagonal specular glass sheen */}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/30 to-transparent dark:via-[#86EFAC]/12"
+                        />
+
+                        {/* Corner precision brackets */}
+                        <span className="pointer-events-none absolute top-2 left-2 w-2 h-2 border-t border-l border-[#15803D]/70 dark:border-[#86EFAC]/65 rounded-tl-[2px]" />
+                        <span className="pointer-events-none absolute top-2 right-2 w-2 h-2 border-t border-r border-[#15803D]/70 dark:border-[#86EFAC]/65 rounded-tr-[2px]" />
+                        <span className="pointer-events-none absolute bottom-2 left-2 w-2 h-2 border-b border-l border-[#15803D]/70 dark:border-[#86EFAC]/65 rounded-bl-[2px]" />
+                        <span className="pointer-events-none absolute bottom-2 right-2 w-2 h-2 border-b border-r border-[#15803D]/70 dark:border-[#86EFAC]/65 rounded-br-[2px]" />
+
+                        {/* Face miniature emblem */}
+                        <div className="relative z-10 flex items-center justify-center h-3">
+                          {face.accent === 'dot' && (
+                            <span className="w-2 h-2 rounded-full bg-[#16A34A] dark:bg-[#4ADE80] shadow-[0_0_8px_#4ADE80]" />
+                          )}
+                          {face.accent === 'browser' && (
+                            <span className="flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] dark:bg-[#4ADE80]" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]/60 dark:bg-[#4ADE80]/60" />
+                              <span className="w-4 h-1 rounded-full bg-[#16A34A]/50 dark:bg-[#4ADE80]/50" />
+                            </span>
+                          )}
+                          {face.accent === 'bars' && (
+                            <span className="flex items-center gap-1">
+                              <span className="w-3 h-1.5 rounded-full bg-[#16A34A] dark:bg-[#4ADE80]" />
+                              <span className="w-2 h-1.5 rounded-full bg-[#16A34A]/55 dark:bg-[#4ADE80]/55" />
+                            </span>
+                          )}
+                          {face.accent === 'nodes' && (
+                            <span className="flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full border border-[#16A34A] dark:border-[#4ADE80]" />
+                              <span className="w-3 h-[1.5px] bg-[#16A34A]/70 dark:bg-[#4ADE80]/70" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] dark:bg-[#4ADE80]" />
+                            </span>
+                          )}
+                          {face.accent === 'wave' && (
+                            <span className="flex items-end gap-[2px] h-2.5">
+                              <span className="w-[2px] h-1.5 bg-[#16A34A] dark:bg-[#4ADE80]" />
+                              <span className="w-[2px] h-2.5 bg-[#16A34A] dark:bg-[#4ADE80]" />
+                              <span className="w-[2px] h-2 bg-[#16A34A] dark:bg-[#4ADE80]" />
+                            </span>
+                          )}
+                          {face.accent === 'frame' && (
+                            <span className="w-2.5 h-2.5 rounded-[3px] border border-[#16A34A] dark:border-[#4ADE80] rotate-45" />
+                          )}
+                        </div>
+
+                        <span className="relative z-10 font-mono-num text-sm font-bold tracking-widest text-[#052E16] dark:text-[#ECFDF5] drop-shadow-[0_1px_1px_rgba(255,255,255,0.35)] dark:drop-shadow-[0_1px_6px_rgba(74,222,128,0.45)]">
+                          {face.label}
+                        </span>
+                        <span className="relative z-10 font-mono-num text-[9px] font-semibold tracking-[0.18em] text-[#14532D]/85 dark:text-[#86EFAC]/85">
+                          {face.sub}
+                        </span>
+                      </div>
+                    ))}
+
+                    {/* True 6-Faced 3D Inner Energy Core floating & counter-rotating inside */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-1/2 left-1/2 w-[50px] h-[50px] -ml-[25px] -mt-[25px] cube-core-3d"
+                      style={{
+                        transform: `rotateX(${-cubeRotation.x * 0.45}deg) rotateY(${-cubeRotation.y * 0.45}deg)`,
+                      }}
+                    >
+                      {[
+                        'translateZ(25px)',
+                        'rotateY(180deg) translateZ(25px)',
+                        'rotateY(90deg) translateZ(25px)',
+                        'rotateY(-90deg) translateZ(25px)',
+                        'rotateX(90deg) translateZ(25px)',
+                        'rotateX(-90deg) translateZ(25px)',
+                      ].map((t, idx) => (
+                        <div
+                          key={idx}
+                          className="absolute inset-0 rounded-lg border border-[#DCFCE7]/80 dark:border-[#BBF7D0]/75 bg-gradient-to-br from-[#22C55E]/90 via-[#16A34A]/85 to-[#15803D]/95 dark:from-[#4ADE80]/85 dark:via-[#22C55E]/80 dark:to-[#16A34A]/90 shadow-[inset_0_0_12px_rgba(255,255,255,0.35),0_0_14px_rgba(74,222,128,0.35)]"
+                          style={{ transform: t }}
+                        />
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
+
+              {/* Ground shadow light pool & subtle interaction cue */}
+              <div
+                aria-hidden="true"
+                className={`mt-1 h-2.5 w-24 rounded-full blur-md transition-all duration-300 ${
+                  isDraggingCube
+                    ? 'bg-[#16A34A]/45 dark:bg-[#4ADE80]/45 w-28'
+                    : 'bg-[#16A34A]/25 dark:bg-[#4ADE80]/25'
+                }`}
+              />
+              <span
+                className={`mt-1.5 text-[10px] font-mono-num tracking-wider transition-opacity duration-200 ${
+                  isDraggingCube
+                    ? 'text-[#16A34A] dark:text-[#4ADE80] opacity-100'
+                    : 'text-[#15803D]/80 dark:text-[#86EFAC]/75 opacity-85'
+                }`}
+              >
+                {isDraggingCube ? 'ROTANDO 360°' : 'ARRASTRA EN 360° · DOBLE CLIC CENTRA'}
+              </span>
             </div>
           </div>
         )}
