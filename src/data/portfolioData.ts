@@ -159,4 +159,5 @@ export const QUOTE_TYPES: QuoteTypeOption[] = [
   { id: 'ecommerce', label: 'Tienda Online', days: '5–8 días' },
   { id: 'interactive', label: 'Sitio Web Interactivo / 3D', days: '6–9 días' },
   { id: 'portfolio', label: 'Portafolio Digital', days: '4–6 días' },
+  { id: 'other', label: 'Otro', days: 'A medida' },
 ];

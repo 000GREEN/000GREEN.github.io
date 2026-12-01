@@ -14,6 +14,8 @@ import {
   AlertCircle,
   Sun,
   Moon,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   BRAND,
@@ -121,30 +123,38 @@ export default function App() {
     }
   };
 
-  // Exclusive YouTube Ambient Soundtrack (NFa7KlLyzGY @ 503s) — loaded lazily on first user click
+  // Exclusive YouTube Ambient Soundtrack (NFa7KlLyzGY @ 503s) — starts on entry with first-gesture unlock fallback
   const ytPlayerRef = useRef<any>(null);
   const ytReadyRef = useRef(false);
   const ytLoadingRef = useRef(false);
   const ytMountedRef = useRef(true);
+  const userManuallyPausedRef = useRef(false);
+  const pendingAutoplayRef = useRef(true);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
 
-  useEffect(() => {
-    ytMountedRef.current = true;
-    return () => {
-      ytMountedRef.current = false;
-      try {
-        ytPlayerRef.current?.destroy?.();
-      } catch {
-        // Ignore cleanup
-      }
-    };
-  }, []);
+  const attemptAutoPlay = () => {
+    if (!ytPlayerRef.current || !ytReadyRef.current || userManuallyPausedRef.current) return false;
+    try {
+      ytPlayerRef.current.unMute?.();
+      ytPlayerRef.current.setVolume?.(75);
+      ytPlayerRef.current.playVideo?.();
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
-  const ensureYouTubeAndPlay = () => {
+  const ensureYouTubeAndPlay = (autoPlay = true) => {
+    if (ytPlayerRef.current && ytReadyRef.current) {
+      if (autoPlay && !userManuallyPausedRef.current) {
+        attemptAutoPlay();
+      }
+      return;
+    }
     if (ytLoadingRef.current) return;
     ytLoadingRef.current = true;
 
-    const initPlayer = (autoPlay: boolean) => {
+    const initPlayer = (shouldPlay: boolean) => {
       const YT = (window as any).YT;
       if (!YT || !YT.Player || !ytMountedRef.current) {
         ytLoadingRef.current = false;
@@ -156,7 +166,8 @@ export default function App() {
           width: '160',
           videoId: BRAND.youtubeTrackId,
           playerVars: {
-            autoplay: autoPlay ? 1 : 0,
+            autoplay: shouldPlay ? 1 : 0,
+            mute: 0,
             controls: 0,
             disablekb: 1,
             fs: 0,
@@ -164,6 +175,7 @@ export default function App() {
             modestbranding: 1,
             playsinline: 1,
             rel: 0,
+            origin: typeof window !== 'undefined' ? window.location.origin : undefined,
             start: BRAND.youtubeStartSeconds,
             loop: 1,
             playlist: BRAND.youtubeTrackId,
@@ -173,20 +185,35 @@ export default function App() {
               if (!ytMountedRef.current) return;
               ytReadyRef.current = true;
               ytLoadingRef.current = false;
-              event.target.setVolume(75);
-              event.target.seekTo(BRAND.youtubeStartSeconds, true);
-              if (autoPlay) {
-                event.target.playVideo();
-                setIsMusicPlaying(true);
+              event.target.unMute?.();
+              event.target.setVolume?.(75);
+              event.target.seekTo?.(BRAND.youtubeStartSeconds, true);
+              if (shouldPlay && !userManuallyPausedRef.current) {
+                event.target.playVideo?.();
+                setTimeout(() => {
+                  if (!ytMountedRef.current) return;
+                  try {
+                    const state = ytPlayerRef.current?.getPlayerState?.();
+                    if (state === 1) {
+                      pendingAutoplayRef.current = false;
+                      setIsMusicPlaying(true);
+                    }
+                  } catch {
+                    // Wait for first user gesture if autoplay was blocked
+                  }
+                }, 650);
               }
             },
             onStateChange: (event: any) => {
               if (!ytMountedRef.current) return;
-              if (event.data === 1) setIsMusicPlaying(true);
-              if (event.data === 2) setIsMusicPlaying(false);
-              if (event.data === 0) {
-                event.target.seekTo(BRAND.youtubeStartSeconds, true);
-                event.target.playVideo();
+              if (event.data === 1) {
+                pendingAutoplayRef.current = false;
+                setIsMusicPlaying(true);
+              } else if (event.data === 2) {
+                setIsMusicPlaying(false);
+              } else if (event.data === 0) {
+                event.target.seekTo?.(BRAND.youtubeStartSeconds, true);
+                event.target.playVideo?.();
               }
             },
           },
@@ -197,11 +224,16 @@ export default function App() {
     };
 
     if ((window as any).YT?.Player) {
-      initPlayer(true);
+      initPlayer(autoPlay);
       return;
     }
 
-    (window as any).onYouTubeIframeAPIReady = () => initPlayer(true);
+    const prevCallback = (window as any).onYouTubeIframeAPIReady;
+    (window as any).onYouTubeIframeAPIReady = () => {
+      if (typeof prevCallback === 'function') prevCallback();
+      initPlayer(autoPlay);
+    };
+
     if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
       const script = document.createElement('script');
       script.src = 'https://www.youtube.com/iframe_api';
@@ -213,20 +245,59 @@ export default function App() {
     }
   };
 
+  useEffect(() => {
+    ytMountedRef.current = true;
+    ensureYouTubeAndPlay(true);
+
+    const onFirstInteraction = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest?.('[data-music-toggle="true"]')) return;
+      if (!pendingAutoplayRef.current || userManuallyPausedRef.current) return;
+
+      if (ytPlayerRef.current && ytReadyRef.current) {
+        attemptAutoPlay();
+      } else {
+        ensureYouTubeAndPlay(true);
+      }
+    };
+
+    window.addEventListener('pointerdown', onFirstInteraction, { passive: true });
+    window.addEventListener('keydown', onFirstInteraction, { passive: true });
+    window.addEventListener('touchstart', onFirstInteraction, { passive: true });
+
+    return () => {
+      ytMountedRef.current = false;
+      window.removeEventListener('pointerdown', onFirstInteraction);
+      window.removeEventListener('keydown', onFirstInteraction);
+      window.removeEventListener('touchstart', onFirstInteraction);
+      try {
+        ytPlayerRef.current?.destroy?.();
+      } catch {
+        // Ignore cleanup
+      }
+    };
+  }, []);
+
   const toggleMusic = () => {
     triggerLogoReaction();
     if (!ytPlayerRef.current || !ytReadyRef.current) {
-      ensureYouTubeAndPlay();
+      userManuallyPausedRef.current = false;
+      pendingAutoplayRef.current = true;
+      ensureYouTubeAndPlay(true);
       return;
     }
     try {
       if (isMusicPlaying) {
+        userManuallyPausedRef.current = true;
+        pendingAutoplayRef.current = false;
         ytPlayerRef.current.pauseVideo();
         setIsMusicPlaying(false);
       } else {
-        ytPlayerRef.current.setVolume(75);
+        userManuallyPausedRef.current = false;
+        pendingAutoplayRef.current = true;
+        ytPlayerRef.current.unMute?.();
+        ytPlayerRef.current.setVolume?.(75);
         ytPlayerRef.current.playVideo();
-        setIsMusicPlaying(true);
       }
     } catch {
       setIsMusicPlaying(false);
@@ -331,9 +402,9 @@ export default function App() {
       {/* Real-time Interactive Particle Constellation Canvas */}
       <AmbientCanvas theme={theme} reducedMotion={reducedMotion} />
 
-      {/* Hidden YouTube Player Holder (NFa7KlLyzGY @ 503s) */}
+      {/* Non-throttled YouTube Player Holder (NFa7KlLyzGY @ 503s) */}
       <div
-        className="fixed -top-[9999px] -left-[9999px] w-1 h-1 opacity-0 pointer-events-none overflow-hidden"
+        className="fixed bottom-0 right-0 w-[160px] h-[160px] opacity-[0.004] pointer-events-none overflow-hidden -z-50"
         aria-hidden="true"
       >
         <div id="yt-music-iframe-holder" />
@@ -995,16 +1066,33 @@ export default function App() {
         </div>
       </footer>
 
-      {/* SINGLE FLOATING THEME SWITCHER BUTTON (BOTTOM-RIGHT) */}
-      <button
-        type="button"
-        onClick={toggleTheme}
-        aria-label={theme === 'light' ? 'Cambiar a modo oscuro' : 'Cambiar a modo blanco'}
-        title={theme === 'light' ? 'Cambiar a modo oscuro' : 'Cambiar a modo blanco'}
-        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:bottom-6 sm:right-6 z-40 w-12 h-12 rounded-full flex items-center justify-center shadow-lg border-2 border-[#DCFCE7] dark:border-[#14532D] bg-[#16A34A] hover:bg-[#15803D] text-white dark:bg-[#4ADE80] dark:hover:bg-[#86EFAC] dark:text-[#062210] transition-all duration-200 active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A34A] dark:focus-visible:outline-[#4ADE80]"
-      >
-        {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
-      </button>
+      {/* FLOATING MUSIC & THEME CONTROLS (BOTTOM-RIGHT) */}
+      <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2.5">
+        <button
+          type="button"
+          data-music-toggle="true"
+          onClick={toggleMusic}
+          aria-label={isMusicPlaying ? 'Apagar música' : 'Encender música'}
+          title={isMusicPlaying ? 'Apagar música' : 'Encender música'}
+          className={`w-12 h-12 rounded-full flex items-center justify-center shadow-lg border-2 transition-all duration-200 active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A34A] dark:focus-visible:outline-[#4ADE80] ${
+            isMusicPlaying
+              ? 'border-[#86EFAC] dark:border-[#14532D] bg-[#16A34A] hover:bg-[#15803D] text-white dark:bg-[#4ADE80] dark:hover:bg-[#86EFAC] dark:text-[#062210]'
+              : 'border-[#22C55E]/50 dark:border-[#2C4B36] bg-[#ECFDF3] hover:bg-[#DCFCE7] text-[#15803D] dark:bg-[#101C14] dark:hover:bg-[#16291D] dark:text-[#9FC3AA]'
+          }`}
+        >
+          {isMusicPlaying ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === 'light' ? 'Cambiar a modo oscuro' : 'Cambiar a modo blanco'}
+          title={theme === 'light' ? 'Cambiar a modo oscuro' : 'Cambiar a modo blanco'}
+          className="w-12 h-12 rounded-full flex items-center justify-center shadow-lg border-2 border-[#DCFCE7] dark:border-[#14532D] bg-[#16A34A] hover:bg-[#15803D] text-white dark:bg-[#4ADE80] dark:hover:bg-[#86EFAC] dark:text-[#062210] transition-all duration-200 active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A34A] dark:focus-visible:outline-[#4ADE80]"
+        >
+          {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+        </button>
+      </div>
 
       {/* FULLSCREEN CASE MODAL */}
       {selectedProjectModal && (

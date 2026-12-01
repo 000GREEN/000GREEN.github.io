@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
-import { RotateCw, ShoppingBag, Volume2, VolumeX } from 'lucide-react';
+import { RotateCw, Volume2, VolumeX } from 'lucide-react';
 
-type SpecimenTab = 'prisma' | 'tienda' | 'rendimiento';
+type SpecimenTab = 'prisma' | 'rendimiento';
 
 interface SpecimenStageProps {
   reducedMotion: boolean;
@@ -16,8 +16,6 @@ export function SpecimenStage({
 }: SpecimenStageProps) {
   const [activeTab, setActiveTab] = useState<SpecimenTab>('prisma');
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 40 });
-  const [cartCount, setCartCount] = useState(2);
-  const [cartPop, setCartPop] = useState(false);
 
   // Full 3D draggable cube physics state (runs RAF only while prisma tab & page are visible)
   const [cubeRotation, setCubeRotation] = useState({ x: -22, y: 34 });
@@ -152,8 +150,8 @@ export function SpecimenStage({
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
     setTilt({
-      rx: (0.5 - py) * 7,
-      ry: (px - 0.5) * 9,
+      rx: (0.5 - py) * 1.4,
+      ry: (px - 0.5) * 1.6,
       gx: Math.round(px * 100),
       gy: Math.round(py * 100),
     });
@@ -161,12 +159,6 @@ export function SpecimenStage({
 
   const onMouseLeave = () => {
     setTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
-  };
-
-  const addSampleItem = () => {
-    setCartCount((c) => c + 1);
-    setCartPop(true);
-    setTimeout(() => setCartPop(false), 260);
   };
 
   return (
@@ -200,8 +192,7 @@ export function SpecimenStage({
           {(
             [
               { id: 'prisma', label: '01. Objeto 3D' },
-              { id: 'tienda', label: '02. Tienda Viva' },
-              { id: 'rendimiento', label: '03. Velocidad' },
+              { id: 'rendimiento', label: '02. Velocidad' },
             ] as const
           ).map((tab) => (
             <button
@@ -223,6 +214,7 @@ export function SpecimenStage({
 
         <button
           type="button"
+          data-music-toggle="true"
           onClick={onToggleMusic}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
             isMusicPlaying
@@ -476,60 +468,6 @@ export function SpecimenStage({
               >
                 {isDraggingCube ? 'ROTANDO 360°' : 'ARRASTRA EN 360° · DOBLE CLIC CENTRA'}
               </span>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'tienda' && (
-          <div className="space-y-4 py-2">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <div className="text-xs font-mono-num text-[#16A34A] dark:text-[#4ADE80] font-semibold">
-                  CATÁLOGO E-COMMERCE
-                </div>
-                <h2 className="font-display text-2xl font-semibold text-[#0D3B1E] dark:text-[#ECF8EF]">
-                  Catálogo conectado directo a Instagram y correo
-                </h2>
-              </div>
-              <div
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#DCFCE7] dark:bg-[#14261A] border border-[#86EFAC] dark:border-[#2C4B36] text-xs font-mono-num font-semibold text-[#14532D] dark:text-[#ECF8EF] transition-transform duration-200 shrink-0 ${
-                  cartPop ? 'scale-110' : 'scale-100'
-                }`}
-              >
-                <ShoppingBag className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#4ADE80]" />
-                <span>{cartCount} items</span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {[
-                { title: 'Edición Menta', price: '₲ 235.000', tag: 'Disponible' },
-                { title: 'Edición Primavera', price: '₲ 275.000', tag: 'Nuevo' },
-              ].map((item) => (
-                <div
-                  key={item.title}
-                  className="rounded-2xl border border-[#22C55E]/30 dark:border-[#4ADE80]/20 bg-[#ECFDF3] dark:bg-[#111E15] p-4 flex items-center justify-between gap-3"
-                >
-                  <div>
-                    <div className="text-[11px] font-mono-num text-[#15803D] dark:text-[#8EB69B]">
-                      {item.tag}
-                    </div>
-                    <div className="text-sm font-bold text-[#0D3B1E] dark:text-[#ECF8EF]">
-                      {item.title}
-                    </div>
-                    <div className="text-xs font-mono-num text-[#16A34A] dark:text-[#4ADE80] mt-0.5">
-                      {item.price}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={addSampleItem}
-                    className="px-3 py-2 rounded-xl bg-[#16A34A] dark:bg-[#4ADE80] text-white dark:text-[#071A0E] text-xs font-semibold cursor-pointer active:scale-95 transition-transform"
-                  >
-                    + Sumar
-                  </button>
-                </div>
-              ))}
             </div>
           </div>
         )}
