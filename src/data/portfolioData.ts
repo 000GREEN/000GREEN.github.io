@@ -35,7 +35,7 @@ export const BRAND = {
   email: '000greeeen@gmail.com',
   instagramHandle: '@000green_',
   instagramUrl: 'https://instagram.com/000green_',
-  logoSrc: '/assets/aistudio/862063659_1697145255304697_6128105736949461467_n_f3ff5d9d.jpg',
+  logoSrc: './assets/aistudio/862063659_1697145255304697_6128105736949461467_n_f3ff5d9d.jpg',
   youtubeTrackId: 'NFa7KlLyzGY',
   youtubeStartSeconds: 503,
 };
