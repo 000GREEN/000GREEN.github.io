@@ -424,7 +424,7 @@ export default function App() {
             aria-label="Volver arriba — 000GREEN"
           >
             <span
-              className={`w-8 h-8 rounded-full border border-[#16A34A]/45 dark:border-[#4ADE80]/40 overflow-hidden flex items-center justify-center bg-white shrink-0 ${
+              className={`w-8 h-8 rounded-full border border-[#16A34A]/55 dark:border-[#4ADE80]/50 overflow-hidden flex items-center justify-center bg-[#070C09] shrink-0 ${
                 logoBumping ? 'animate-logo-jump' : 'transition-transform duration-150 group-hover:scale-105'
               }`}
             >
@@ -435,8 +435,7 @@ export default function App() {
                 height={32}
                 decoding="async"
                 fetchPriority="high"
-                className="w-full h-full object-cover scale-105"
-                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
               />
             </span>
             <span className="font-display font-semibold text-xl tracking-[0.06em] text-[#0D3B1E] dark:text-[#EDF7F0] group-hover:text-[#16A34A] dark:group-hover:text-[#4ADE80] transition-colors whitespace-nowrap shrink-0">
@@ -608,14 +607,6 @@ export default function App() {
                       <ArrowRight className="w-4 h-4" />
                     </a>
                   </Magnetic>
-
-                  <a
-                    href="#obras"
-                    onClick={triggerLogoReaction}
-                    className="inline-flex items-center gap-1.5 px-5 py-3.5 rounded-xl border border-[#22C55E]/45 dark:border-[#4ADE80]/25 bg-[#DCFCE7] dark:bg-[#0E1711] hover:bg-[#BBF7D0] dark:hover:border-[#4ADE80] text-sm font-medium text-[#14532D] dark:text-[#EDF7F0] transition-colors whitespace-nowrap"
-                  >
-                    <span>Explorar obras</span>
-                  </a>
                 </div>
               </div>
 

@@ -1,3 +1,5 @@
+import brandLogo from '../assets/logo-000green.png';
+
 export type ProjectCategory = 'todo' | 'ecommerce' | 'interactivo' | 'landing';
 
 export interface ProjectItem {
@@ -35,7 +37,7 @@ export const BRAND = {
   email: '000greeeen@gmail.com',
   instagramHandle: '@000green_',
   instagramUrl: 'https://instagram.com/000green_',
-  logoSrc: './assets/aistudio/862063659_1697145255304697_6128105736949461467_n_f3ff5d9d.jpg',
+  logoSrc: brandLogo,
   youtubeTrackId: 'NFa7KlLyzGY',
   youtubeStartSeconds: 503,
 };
