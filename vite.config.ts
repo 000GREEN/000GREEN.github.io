@@ -15,7 +15,8 @@ export default defineConfig(() => {
     build: {
       target: 'es2020',
       cssCodeSplit: true,
-      assetsInlineLimit: 45000,
+      assetsInlineLimit: 12288,
+      modulePreload: { polyfill: false },
       rolldownOptions: {
         output: {
           codeSplitting: {

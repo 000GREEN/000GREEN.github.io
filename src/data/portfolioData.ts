@@ -1,4 +1,4 @@
-import brandLogo from '../assets/logo-000green.png';
+import brandLogo from '../assets/logo-000green.webp';
 
 export type ProjectCategory = 'todo' | 'ecommerce' | 'interactivo' | 'landing';
 
@@ -28,7 +28,6 @@ export interface ServiceOffering {
 export interface QuoteTypeOption {
   id: string;
   label: string;
-  days: string;
 }
 
 export const BRAND = {
@@ -157,9 +156,9 @@ export const PROJECTS: ProjectItem[] = [
 ];
 
 export const QUOTE_TYPES: QuoteTypeOption[] = [
-  { id: 'landing', label: 'Landing Page Animada', days: '3–5 días' },
-  { id: 'ecommerce', label: 'Tienda Online', days: '5–8 días' },
-  { id: 'interactive', label: 'Sitio Web Interactivo / 3D', days: '6–9 días' },
-  { id: 'portfolio', label: 'Portafolio Digital', days: '4–6 días' },
-  { id: 'other', label: 'Otro', days: 'A medida' },
+  { id: 'landing', label: 'Landing Page Animada' },
+  { id: 'ecommerce', label: 'Tienda Online' },
+  { id: 'interactive', label: 'Sitio Web Interactivo / 3D' },
+  { id: 'portfolio', label: 'Portafolio Digital' },
+  { id: 'other', label: 'Otro' },
 ];

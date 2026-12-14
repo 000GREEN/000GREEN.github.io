@@ -53,21 +53,21 @@ export function AmbientCanvas({ theme, reducedMotion }: AmbientCanvasProps) {
     let isVisible = !document.hidden;
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, width < 768 ? 1.5 : 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     let lastScrollY = window.scrollY;
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     let lastFrameTime = performance.now();
 
     const getParticleCount = (w: number, h: number) => {
-      if (w < 640) return 26;
-      if (w < 1024) return 38;
-      return Math.min(58, Math.max(36, Math.floor((w * h) / 24000)));
+      if (w < 640) return 18;
+      if (w < 1024) return 26;
+      return Math.min(38, Math.max(24, Math.floor((w * h) / 36000)));
     };
 
     const resizeCanvas = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, width < 768 ? 1.5 : 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -76,6 +76,21 @@ export function AmbientCanvas({ theme, reducedMotion }: AmbientCanvasProps) {
     };
 
     resizeCanvas();
+
+    const isDark = theme === 'dark';
+    const glowRadius = 210;
+    const glowCanvas = document.createElement('canvas');
+    glowCanvas.width = glowRadius * 2;
+    glowCanvas.height = glowRadius * 2;
+    const glowCtx = glowCanvas.getContext('2d');
+    if (glowCtx) {
+      const grad = glowCtx.createRadialGradient(glowRadius, glowRadius, 0, glowRadius, glowRadius, glowRadius);
+      grad.addColorStop(0, isDark ? 'rgba(74, 222, 128, 0.16)' : 'rgba(34, 197, 94, 0.20)');
+      grad.addColorStop(0.55, isDark ? 'rgba(34, 197, 94, 0.05)' : 'rgba(134, 239, 172, 0.10)');
+      grad.addColorStop(1, 'rgba(74, 222, 128, 0)');
+      glowCtx.fillStyle = grad;
+      glowCtx.fillRect(0, 0, glowCanvas.width, glowCanvas.height);
+    }
 
     const particles: Particle[] = Array.from({ length: getParticleCount(width, height) }, (_, i) => {
       const baseVx = (Math.random() - 0.5) * 0.36;
@@ -189,7 +204,6 @@ export function AmbientCanvas({ theme, reducedMotion }: AmbientCanvasProps) {
 
       ctx.clearRect(0, 0, width, height);
 
-      const isDark = theme === 'dark';
       const primaryRgb = isDark ? '74, 222, 128' : '22, 163, 74';
       const brightRgb = isDark ? '163, 230, 53' : '34, 197, 94';
       const haloRgb = isDark ? '134, 239, 172' : '16, 185, 129';
@@ -199,15 +213,11 @@ export function AmbientCanvas({ theme, reducedMotion }: AmbientCanvasProps) {
         pointerRef.current.smoothX += (pointerRef.current.x - pointerRef.current.smoothX) * lerp;
         pointerRef.current.smoothY += (pointerRef.current.y - pointerRef.current.smoothY) * lerp;
 
-        const glowRadius = 210;
-        const gx = pointerRef.current.smoothX;
-        const gy = pointerRef.current.smoothY;
-        const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, glowRadius);
-        grad.addColorStop(0, isDark ? 'rgba(74, 222, 128, 0.16)' : 'rgba(34, 197, 94, 0.20)');
-        grad.addColorStop(0.55, isDark ? 'rgba(34, 197, 94, 0.05)' : 'rgba(134, 239, 172, 0.10)');
-        grad.addColorStop(1, 'rgba(74, 222, 128, 0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(gx - glowRadius, gy - glowRadius, glowRadius * 2, glowRadius * 2);
+        ctx.drawImage(
+          glowCanvas,
+          pointerRef.current.smoothX - glowRadius,
+          pointerRef.current.smoothY - glowRadius
+        );
       }
 
       const scrollStep = scrollDeltaRef.current * dt;

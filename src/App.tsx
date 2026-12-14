@@ -162,6 +162,7 @@ export default function App() {
       }
       try {
         ytPlayerRef.current = new YT.Player('yt-music-iframe-holder', {
+          host: 'https://www.youtube-nocookie.com',
           height: '160',
           width: '160',
           videoId: BRAND.youtubeTrackId,
@@ -350,7 +351,9 @@ export default function App() {
   const requestSimilarProject = (project: ProjectItem) => {
     triggerLogoReaction();
     setSelectedProjectModal(null);
-    setContactProjectType(project.categoryLabel);
+    const categoryId = project.category === 'interactivo' ? 'interactive' : project.category;
+    const matched = QUOTE_TYPES.find((q) => q.id === categoryId);
+    setContactProjectType(matched ? matched.label : 'Otro');
     setContactMessage(
       `Hola 000GREEN, quiero crear un sitio web similar a "${project.title}" (${project.stack}).`
     );
